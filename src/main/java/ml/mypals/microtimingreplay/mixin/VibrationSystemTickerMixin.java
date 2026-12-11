@@ -19,8 +19,10 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(VibrationSystem.Ticker.class)
 public interface VibrationSystemTickerMixin {
 
+    // 1.21.1 runs obfuscated, so local variable names are gone at runtime and a name-based
+    // @Local fails to apply. The listener position is the second BlockPos local in receiveVibration.
     @WrapOperation(method = "receiveVibration", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/gameevent/vibrations/VibrationSystem$User;onReceiveVibration(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;F)V"))
-    private static void mtr$onReceiveVibration(VibrationSystem.User instance, ServerLevel serverLevel, BlockPos origin, Holder<GameEvent> gameEventHolder, @Nullable Entity sourceEntity, @Nullable Entity projOwner, float v, Operation<Void> original, @Local(name = "blockPos2") BlockPos destination) {
+    private static void mtr$onReceiveVibration(VibrationSystem.User instance, ServerLevel serverLevel, BlockPos origin, Holder<GameEvent> gameEventHolder, @Nullable Entity sourceEntity, @Nullable Entity projOwner, float v, Operation<Void> original, @Local(ordinal = 1) BlockPos destination) {
         if (MTRState.isRecording(serverLevel)) {
             MTRProfile profile = MTRState.getActiveProfile();
             String dim = serverLevel.dimension().location().toString();
